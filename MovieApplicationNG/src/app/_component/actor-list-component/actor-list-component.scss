@@ -1,0 +1,47 @@
+.page-wrapper {
+  padding: 40px 60px;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #202020, #111 70%);
+  color: #f1f1f1;
+}
+
+.page-title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 25px;
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(255,255,255,0.2);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.actor-table {
+  table-layout: auto;
+
+  th, td {
+    vertical-align: top;
+  }
+
+  .actor-photo {
+    width: 70px;
+    height: 95px;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+
+  .bio-cell {
+    height: 120px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 6px;
+    white-space: normal;
+    display: block;
+  }
+}
+
+.actor-table tbody tr:hover {
+  background: rgba(255,255,255,0.05);
+}

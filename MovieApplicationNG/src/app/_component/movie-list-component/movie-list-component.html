@@ -1,0 +1,168 @@
+<div class="container-fluid bg-dark text-light py-3 mb-4 border-bottom border-secondary">
+  <form class="d-flex flex-wrap align-items-center justify-content-center gap-3 px-3">
+
+    <div class="d-flex align-items-center gap-2">
+      <label for="searchTitle" class="form-label mb-0 fw-semibold">Title:</label>
+      <input type="text"
+             id="searchTitle"
+             class="form-control form-control-sm"
+             style="width: 220px"
+             placeholder="Search movie..."
+             [(ngModel)]="searchTitle"
+             name="searchTitle"
+             (ngModelChange)="updateUrl()" />
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <label for="genreFilter" class="form-label mb-0 fw-semibold">Genre:</label>
+      <select id="genreFilter"
+              class="form-select form-select-sm"
+              style="width:160px"
+              [(ngModel)]="selectedGenre"
+              name="selectedGenre"
+              (ngModelChange)="updateUrl()">
+        <option value="">All</option>
+        @for (genre of genres; track genre) {
+          <option [value]="genre">{{ genre }}</option>
+        }
+      </select>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <label for="yearFilter" class="form-label mb-0 fw-semibold">Year:</label>
+      <input type="number"
+             id="yearFilter"
+             class="form-control form-control-sm"
+             style="width: 100px"
+             placeholder="e.g. 2024"
+             [(ngModel)]="selectedYear"
+             name="selectedYear"
+             min="1900"
+             [max]="currentYear"
+             (ngModelChange)="updateUrl()" />
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <label for="sortBy" class="form-label mb-0 fw-semibold">Sort by:</label>
+      <select id="sortBy"
+              class="form-select form-select-sm"
+              style="width: 140px"
+              [(ngModel)]="sortBy"
+              name="sortBy"
+              (ngModelChange)="updateUrl()">
+        <option value="">None</option>
+        <option value="title">Title</option>
+        <option value="genre">Genre</option>
+        <option value="releaseDate">Release Date</option>
+        <option value="runtime">Runtime</option>
+      </select>
+      <select class="form-select form-select-sm"
+              style="width: 120px"
+              [(ngModel)]="sortOrder"
+              name="sortOrder"
+              (ngModelChange)="updateUrl()">
+        <option value="asc">Ascending</option>
+        <option value="desc">Descending</option>
+      </select>
+    </div>
+    <button type="button"
+            class="btn btn-outline-light btn-sm"
+            (click)="resetFilters()">
+      Reset
+    </button>
+    <button *ngIf="auth.isAdmin()" class="btn btn-success btn-sm" type="button"
+            (click)="showAdd = true">Add Movie</button>
+  </form>
+</div>
+
+<div class="container-fluid">
+  <div class="movie-grid">
+    @for (movie of filteredMovies(); track movie.id) {
+      <div class="card movie-card shadow-sm"
+           (click)="openMovie(movie.id)">
+        <div class="poster-wrapper">
+          <img [src]="IMAGE_BASE + movie.posterPath"
+               class="movie-poster"
+               alt="Poster for {{ movie.title }}">
+        </div>
+        <div class="card-body text-center d-flex flex-column">
+          <h5 class="card-title">{{ movie.title }}</h5>
+          <div class="d-flex justify-content-around mt-auto">
+            <span class="icon-wrapper"
+                  (click)="handleFavouriteClick(movie, $event)">
+              <svg xmlns="http://www.w3.org/2000/svg"
+                   width="22" height="22"
+                   [ngClass]="isFavourite(movie.id) ? 'text-danger' : 'text-light'"
+                   fill="currentColor"
+                   viewBox="0 0 16 16">
+                @if (!isFavourite(movie.id)) {
+                  <path d="m8 2.748-.717-.737C5.6.281 2.514.878
+                           1.4 3.053c-.523 1.023-.641 2.5.314
+                           4.385C2.965 9.742 5.146 12.042 8
+                           15c2.854-2.958 5.035-5.258 6.286-7.562
+                           .955-1.885.838-3.362.314-4.385C13.486.878
+                           10.4.28 8.717 2.01L8 2.748z"/>
+                }
+                @if (isFavourite(movie.id)) {
+                  <path d="M8 1.314C12.438-3.248 23.534
+                           4.736 8 15-7.534 4.736 3.562-3.248
+                           8 1.314z" />
+                }
+              </svg>
+            </span>
+            <span class="icon-wrapper"
+                  (click)="handleWatchClick(movie, $event)">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="22" height="22"
+                     [ngClass]="isWatched(movie.id) ? 'text-success' : 'text-light'"
+                     fill="currentColor"
+                     viewBox="0 0 16 16">
+
+                  @if (!isWatched(movie.id)) {
+                    <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3
+                             5.5 8 5.5S16 8 16 8z"/>
+                    <path d="M8 5.5a2.5 2.5 0 1 1
+                             0 5 2.5 2.5 0 0 1 0-5z"/>
+                    <circle cx="8" cy="8" r="1.2"/>
+                  }
+
+                  @if (isWatched(movie.id)) {
+                    <path d="M8 3C12.418 3 16 8 16 8s-3.582 5-8 5S0 8 0 8s3.582-5 8-5z"/>
+                    <circle cx="8" cy="8" r="3"/>
+                  }
+                </svg>
+            </span>
+
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<div *ngIf="showAdd" class="modal-backdrop">
+  <div class="modal-box">
+    <h4>Add Movie</h4>
+
+    <input type="number" class="form-control mb-2" [(ngModel)]="newMovie.id"
+           name="id" (ngModelChange)="checkId()" placeholder="ID">
+    <div class="text-danger mb-2" *ngIf="idTaken">ID already exists</div>
+
+    <input type="text" class="form-control mb-2" [(ngModel)]="newMovie.title" name="title" placeholder="Title">
+    <textarea class="form-control mb-2" [(ngModel)]="newMovie.overview" name="overview" placeholder="Overview"></textarea>
+
+    <input type="text" class="form-control mb-2" [(ngModel)]="newMovie.releaseDate"
+           name="releaseDate" placeholder="Release Date">
+
+    <input type="text" class="form-control mb-2" [(ngModel)]="newMovie.posterPath"
+           name="posterPath" placeholder="Poster Path">
+
+    <select class="form-select mb-3" [(ngModel)]="newMovie.genre" name="genre">
+      @for (g of genres; track g) {
+        <option [value]="g">{{ g }}</option>
+      }
+    </select>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button class="btn btn-secondary" (click)="showAdd=false">Cancel</button>
+      <button class="btn btn-primary" (click)="saveNew()" [disabled]="idTaken">Confirm</button>
+    </div>
+  </div>
+</div>

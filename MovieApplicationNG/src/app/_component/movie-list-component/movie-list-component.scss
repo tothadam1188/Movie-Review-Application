@@ -1,0 +1,129 @@
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 13rem);
+  gap: 0.8rem;
+  justify-content: center;
+  padding: 0 0.5rem;
+}
+
+.movie-card {
+  width: 13rem;
+  background: #1a1a1a;
+  color: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.25s ease-in-out;
+  display: flex;
+  flex-direction: column;
+}
+
+.movie-card:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  z-index: 5;
+}
+
+.poster-wrapper {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: #000;
+}
+
+.movie-poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-body {
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  align-content: center;
+  margin: 10px;
+}
+
+.icon-wrapper {
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  transition: 0.2s ease;
+}
+
+.icon-wrapper:hover {
+  transform: scale(1.2);
+}
+
+.icon-wrapper svg {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+form input,
+form select {
+  background-color: #222;
+  border: 1px solid #444;
+  color: white;
+}
+
+form input::placeholder {
+  color: #aaa;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+.modal-box {
+  width: 420px;
+  background: #1f1f1f;
+  border-radius: 12px;
+  padding: 24px;
+  color: white;
+  box-shadow: 0 0 25px rgba(0, 0, 0, 0.45);
+  animation: popup 0.25s ease-out;
+}
+
+@keyframes popup {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-box h4 {
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+.modal-box input,
+.modal-box textarea,
+.modal-box select {
+  background: #2b2b2b;
+  border: 1px solid #444;
+  color: white;
+}
+
+.modal-box input::placeholder,
+.modal-box textarea::placeholder {
+  color: #aaa;
+}
+

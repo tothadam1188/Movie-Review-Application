@@ -1,0 +1,101 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold text-uppercase" href="#">MovieApp</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+      <ul class="navbar-nav gap-3">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/movie" routerLinkActive="active">Home</a>
+        </li>
+        <li class="nav-item position-relative">
+          <a class="nav-link"
+             [routerLink]="loggedIn ? '/favourites' : '/movie'"
+             routerLinkActive="active">
+            Favourites
+            @if (favouriteCount > 0 && loggedIn) {
+              <span class="badge rounded-pill bg-danger favourites-badge">{{ favouriteCount }}</span>
+            }
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/actor" routerLinkActive="active">Actors</a>
+        </li>
+        <li class="nav-item dropdown" *ngIf="!loggedIn">
+          <a class="nav-link" role="button" (click)="openLoginModal()">Login</a>
+        </li>
+        <li class="nav-item dropdown" *ngIf="loggedIn">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+            {{ username }}
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><button class="dropdown-item" (click)="logout()">Logout</button></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="modal fade" id="loginModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content bg-dark text-light border-secondary">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Login</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input class="form-control" [(ngModel)]="loginUsername" name="username">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" [(ngModel)]="loginPassword" name="password">
+          </div>
+          <button type="button" class="btn btn-primary w-100" (click)="login()">
+            Login
+          </button>
+        </form>
+        <div class="text-center mt-3">
+          <a class="nav-link" role="button" (click)="switchToRegister()">Don't have an account? Register</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="registerModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content bg-dark text-light border-secondary">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Register</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input class="form-control" [(ngModel)]="registerUsername" name="r_username">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" [(ngModel)]="registerPassword" name="r_password">
+          </div>
+          <button type="button" class="btn btn-success w-100" (click)="register()">
+            Register
+          </button>
+        </form>
+        <div class="text-center mt-3">
+          <a href="#" (click)="switchToLogin()">Already have an account? Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<router-outlet />

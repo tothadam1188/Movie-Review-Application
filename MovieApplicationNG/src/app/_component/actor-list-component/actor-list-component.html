@@ -1,0 +1,206 @@
+<div class="page-wrapper">
+
+  <h2 class="page-title">
+    Actors
+
+    <button *ngIf="isAdmin()" class="btn btn-success" (click)="openCreate()">
+      <i class="bi bi-plus-lg"></i> Add Actor
+    </button>
+  </h2>
+
+<div class="table-responsive">
+  <table class="table table-dark table-striped align-middle actor-table">
+    <thead>
+    <tr>
+      <th>Photo</th>
+      <th>Name</th>
+      <th>Birthday</th>
+      <th>Gender</th>
+      <th>Biography</th>
+      <th *ngIf="isAdmin()" class="text-end">Actions</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr *ngFor="let actor of actors">
+      <td>
+        <img
+          class="actor-photo"
+          [src]="'https://image.tmdb.org/t/p/w185' + actor.profilePath"
+          alt="actor image"
+        />
+      </td>
+
+      <td class="fw-semibold">{{ actor.name }}</td>
+
+      <td>{{ actor.birthday | date: 'yyyy-MM-dd' }}</td>
+
+      <td>
+        {{ actor.gender === 1 ? 'Female' :
+        actor.gender === 2 ? 'Male' : 'Unknown' }}
+      </td>
+
+      <td class="bio-cell">
+        {{ actor.biography || '—' }}
+      </td>
+
+      <td *ngIf="isAdmin()" class="text-end">
+        <button class="btn btn-sm btn-secondary me-2" (click)="openEdit(actor)">
+          <i class="bi bi-gear-fill"></i>
+        </button>
+
+        <button class="btn btn-sm btn-danger" (click)="deleteActor(actor.id)">
+          <i class="bi bi-trash-fill"></i>
+        </button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-dark text-light">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Add New Actor</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Actor ID</label>
+        <input
+          type="number"
+          class="form-control mb-3"
+          [(ngModel)]="newActor.id"
+          required
+        />
+        <div *ngIf="newActor.id && isIdTaken()" class="text-danger small">
+          ID already taken!
+        </div>
+        <label class="form-label">Name</label>
+        <input
+          type="text"
+          class="form-control mb-3"
+          [(ngModel)]="newActor.name"
+          required
+        />
+        <div *ngIf="!newActor.name" class="text-danger small">
+          Name is required.
+        </div>
+        <label class="form-label">Gender</label>
+        <select class="form-control mb-3" [(ngModel)]="newActor.gender">
+          <option [ngValue]="1">Female</option>
+          <option [ngValue]="2">Male</option>
+          <option [ngValue]="0">Unknown</option>
+        </select>
+        <label class="form-label">Birthday</label>
+        <input
+          type="date"
+          class="form-control mb-3"
+          [(ngModel)]="newActor.birthDateStr"
+        />
+
+        <!-- PROFILE PATH -->
+        <label class="form-label">Profile Image Path (TMDB)</label>
+        <input
+          type="text"
+          class="form-control mb-3"
+          [(ngModel)]="newActor.profilePath"
+          placeholder="/abc123image.jpg"
+        />
+        <label class="form-label">Biography</label>
+        <textarea
+          class="form-control mb-3"
+          rows="3"
+          [(ngModel)]="newActor.biography"
+        ></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button
+          class="btn btn-success"
+          (click)="createActor()"
+          [disabled]="!newActor.id || !newActor.name || isIdTaken()"
+        >
+          Create
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-dark text-light" *ngIf="selectedActor">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Edit Actor</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body" *ngIf="selectedActor">
+        <label class="form-label">Actor ID</label>
+        <input
+          type="number"
+          class="form-control mb-3"
+          [(ngModel)]="selectedActor.id"
+          disabled
+        />
+
+        <label class="form-label">Name</label>
+        <input
+          type="text"
+          class="form-control mb-3"
+          [(ngModel)]="selectedActor.name"
+          required
+        />
+
+        <div *ngIf="!selectedActor.name" class="text-danger small">
+          Name is required.
+        </div>
+
+        <label class="form-label">Gender</label>
+        <select class="form-control mb-3" [(ngModel)]="selectedActor.gender">
+          <option [ngValue]="1">Female</option>
+          <option [ngValue]="2">Male</option>
+          <option [ngValue]="0">Unknown</option>
+        </select>
+
+        <label class="form-label">Birthday</label>
+        <input
+          type="date"
+          class="form-control mb-3"
+          [(ngModel)]="selectedActor.birthDateStr"
+        />
+
+        <label class="form-label">Profile Image Path</label>
+        <input
+          type="text"
+          class="form-control mb-3"
+          [(ngModel)]="selectedActor.profilePath"
+        />
+
+        <label class="form-label">Biography</label>
+        <textarea
+          class="form-control mb-3"
+          rows="3"
+          [(ngModel)]="selectedActor.biography"
+        ></textarea>
+      </div>
+
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button
+          class="btn btn-primary"
+          (click)="saveActor()"
+          [disabled]="!selectedActor.name"
+        >
+          Save
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>

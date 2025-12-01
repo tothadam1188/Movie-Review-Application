@@ -1,0 +1,13 @@
+:root {
+  --page-bg-top: #202020;
+  --page-bg-bottom: #0d0d0d;
+  --panel-bg: rgba(20,20,20,0.9);
+}
+
+html, body, app-root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(circle at top, var(--page-bg-top), var(--page-bg-bottom) 70%) fixed !important;
+  color-scheme: dark;
+}
