@@ -127,3 +127,18 @@ form input::placeholder {
   color: #aaa;
 }
 
+.chart-container {
+  width: 600px;
+  height: 400px;
+  margin: 30px auto;
+  padding: 20px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+

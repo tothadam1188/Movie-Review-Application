@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 public interface UserController {
 
@@ -41,5 +42,8 @@ public interface UserController {
             @PathVariable String username,
             @PathVariable Long movieId
     );
+
+    @GetMapping("/api/favourites/stats")
+    public List<Map<String, Object>> favouriteStats();
 
 }

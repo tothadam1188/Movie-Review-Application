@@ -69,6 +69,10 @@
     </button>
     <button *ngIf="auth.isAdmin()" class="btn btn-success btn-sm" type="button"
             (click)="showAdd = true">Add Movie</button>
+    <button *ngIf="auth.isAdmin()" class="btn btn-warning btn-sm" type="button"
+            (click)="syncTmdb()" [disabled]="syncing">
+      {{ syncing ? "Syncing…" : "Sync TMDB" }}
+    </button>
   </form>
 </div>
 
@@ -165,4 +169,8 @@
       <button class="btn btn-primary" (click)="saveNew()" [disabled]="idTaken">Confirm</button>
     </div>
   </div>
+</div>
+
+<div class="chart-container">
+  <canvas id="favChart"></canvas>
 </div>

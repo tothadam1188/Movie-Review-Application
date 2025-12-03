@@ -8,9 +8,11 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -112,5 +114,10 @@ public class UserControllerImpl implements UserController {
         userRepository.save(user);
 
         return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public List<Map<String, Object>> favouriteStats() {
+        return movieRepository.findFavouriteStats();
     }
 }

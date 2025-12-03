@@ -1,6 +1,0 @@
-{
-  "timestamp": "2025-10-30T13:37:28.837+00:00",
-  "status": 400,
-  "error": "Bad Request",
-  "path": "/api/movie"
-}

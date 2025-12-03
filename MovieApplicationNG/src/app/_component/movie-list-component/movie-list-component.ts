@@ -7,6 +7,26 @@ import { FavouritesService } from '../../_service/favourites-client/favourites-c
 import { AuthService } from '../../_service/auth/auth';
 import { ActivatedRoute, Router } from '@angular/router';
 import {WatchedService} from '../../_service/watched-service/watched-service';
+import {TmdbClient} from '../../_service/tmdb-client/tmbd-client';
+import {Chart} from 'chart.js';
+import {HttpClient} from '@angular/common/http';
+import {
+  BarElement,
+  BarController,
+  CategoryScale,
+  LinearScale,
+  Tooltip,
+  Legend
+} from 'chart.js';
+
+Chart.register(
+  BarElement,
+  BarController,
+  CategoryScale,
+  LinearScale,
+  Tooltip,
+  Legend
+);
 
 @Component({
   selector: 'app-movie-list-component',
@@ -31,6 +51,8 @@ export class MovieListComponent implements OnInit {
 
   showAdd = false;
   idTaken = false;
+  syncing=false;
+  favChart: any;
 
   newMovie: Movie = {
     id: 0,
@@ -49,7 +71,9 @@ export class MovieListComponent implements OnInit {
     private watchedService: WatchedService,
     protected auth: AuthService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private tmdbService: TmdbClient,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
@@ -62,6 +86,11 @@ export class MovieListComponent implements OnInit {
     });
 
     this.client.getAll().subscribe(m => this.movies = m);
+
+  }
+
+  ngAfterViewInit() {
+    setTimeout(() => this.loadFavouriteChart(), 200);
   }
 
   filteredMovies() {
@@ -172,4 +201,100 @@ export class MovieListComponent implements OnInit {
       this.client.getAll().subscribe(m => this.movies = m);
     });
   }
+
+  syncTmdb() {
+    this.syncing = true;
+
+    this.tmdbService.sync().subscribe({
+      next: () => {
+        alert("TMDB Sync Completed");
+        this.syncing = false;
+        this.client.getAll().subscribe(m => {
+          this.movies = m;
+          setTimeout(() => this.loadFavouriteChart(), 300);
+        });
+        location.reload();
+      },
+      error: () => {
+        alert("TMDB Sync Failed");
+        this.syncing = false;
+      }
+    });
+  }
+
+  loadFavouriteChart() {
+    if (this.favChart) {
+      this.favChart.destroy();
+    }
+
+    this.http.get<any[]>("http://localhost:8080/api/favourites/stats").subscribe(data => {
+
+      const labels = data.map(d => d.genre);
+      const counts = data.map(d => d.count);
+
+      // Create gradient fill
+      const canvas = document.getElementById("favChart") as HTMLCanvasElement;
+      const ctx = canvas.getContext("2d")!;
+      const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+      gradient.addColorStop(0, "rgba(54, 162, 235, 0.9)");
+      gradient.addColorStop(1, "rgba(54, 162, 235, 0.3)");
+
+      this.favChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [{
+            label: "Favourites per Genre",
+            data: counts,
+            backgroundColor: gradient,
+            borderColor: "rgba(54, 162, 235, 1)",
+            borderWidth: 2,
+            borderRadius: 10,
+            hoverBorderWidth: 3,
+          }]
+        },
+
+        options: {
+          responsive: true,
+          animation: {
+            duration: 1200,
+            easing: "easeOutQuart"
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              backgroundColor: "rgba(0,0,0,0.75)",
+              padding: 12,
+              bodyFont: { size: 14 },
+              borderColor: "#fff",
+              borderWidth: 1,
+              displayColors: false
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                font: { size: 14 },
+                color: "#333"
+              },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1,
+                font: { size: 14 }
+              },
+              grid: {
+                color: "rgba(0,0,0,0.05)"
+              }
+            }
+          }
+        }
+      });
+    });
+  }
+
 }

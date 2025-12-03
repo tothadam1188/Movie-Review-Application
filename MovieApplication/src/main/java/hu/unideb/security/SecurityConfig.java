@@ -54,6 +54,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/actor/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/actor/**").hasRole("ADMIN")
 
+                        .requestMatchers(HttpMethod.GET, "/api/favourites/stats").permitAll()
+
+
                         .anyRequest().authenticated()
                 );
 
