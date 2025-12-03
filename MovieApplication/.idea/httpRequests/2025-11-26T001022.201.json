@@ -1,0 +1,13 @@
+{
+  "username": "alma",
+  "admin": false,
+  "authorities": [
+    {
+      "authority": "ROLE_USER"
+    }
+  ],
+  "enabled": true,
+  "accountNonLocked": true,
+  "credentialsNonExpired": true,
+  "accountNonExpired": true
+}
